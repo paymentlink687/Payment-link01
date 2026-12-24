@@ -1,235 +1,93 @@
-<!DOCTYPE html>
-<html lang="bn">
+<!doctype html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Payment Gateway</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        /* Pulse wave animation for copy button */
-        @keyframes pulseGlow {
-            0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4); }
-            70% { box-shadow: 0 0 0 8px rgba(37, 99, 235, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
-        }
-        .btn-pulse {
-            animation: pulseGlow 2s infinite;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2563eb">
+<title>UPI Payment Details</title>
+<style>
+:root{--blue:#2563eb;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--green:#10b981}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:18px 12px}
+.wrap{max-width:520px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:28px;overflow:hidden;box-shadow:0 16px 40px #0f172a18}
+.top{padding:16px 20px;background:#f8fafc;border-bottom:1px solid #eef2f7}
+.tag{display:inline-flex;gap:8px;align-items:center;border:1px solid #a7f3d0;background:#ecfdf5;color:#065f46;border-radius:30px;padding:7px 12px;font-size:12px;font-weight:800}
+.banner{padding:25px 18px;text-align:center;color:#fff;background:linear-gradient(110deg,#2563eb,#4f46e5)}
+.banner h1{font-size:24px;margin:0 0 5px}.banner p{margin:0;color:#dbeafe;font-size:13px}
+.content{padding:22px;display:grid;gap:20px}
+.notice{background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:13px 14px;border-radius:16px;font-size:13px;line-height:1.5}
+.details{background:#f8fafc;border:1px solid var(--line);border-radius:18px;padding:16px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}
+.line+.line{border-top:1px solid var(--line);margin-top:13px;padding-top:13px}
+.label{color:var(--muted)}.value{font-weight:800;text-align:right}
+.amount{background:linear-gradient(110deg,#111827,#1e293b);color:#fff;border-radius:20px;padding:20px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 8px 16px #0f172a18}
+.amount span:first-child{font-size:14px;color:#cbd5e1}.amount strong{font-size:29px;color:#34d399;white-space:nowrap}
+.section-title{font-size:13px;font-weight:900;color:#475569;letter-spacing:.06em;text-transform:uppercase;margin:0 0 9px}
+.upi-row{display:flex;gap:10px}.upi{min-width:0;flex:1;border:1px solid #cbd5e1;background:#f8fafc;border-radius:14px;padding:14px 13px;font-size:15px;font-weight:750;overflow-wrap:anywhere}
+button,.app{border:0;border-radius:14px;background:var(--blue);color:white;font-weight:800;padding:14px 17px;font-size:15px;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center}
+button:active,.app:active{transform:scale(.98)}
+.apps{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.app{height:62px;background:#fff;color:#334155;border:1px solid var(--line);box-shadow:0 2px 4px #0f172a0a}
+.app:nth-child(1){color:#0891b2}.app:nth-child(2){color:#5b21b6}.app:nth-child(3){color:#2563eb}.app:nth-child(4){color:#059669}
+.hint{font-size:12px;line-height:1.55;color:var(--muted);margin:9px 0 0}
+hr{border:0;border-top:1px solid #eef2f7;margin:0}
+.footer{font-size:11px;color:#64748b;line-height:1.55;text-align:center;padding:0 22px 22px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:11px 17px;border-radius:30px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+@media(max-width:380px){.content{padding:17px}.amount strong{font-size:25px}.amount span:first-child{font-size:12px}.upi-row{gap:7px}button{padding:12px}}
+</style>
 </head>
-<body class="bg-slate-100 font-sans min-h-screen flex justify-center items-center p-3 sm:p-4 text-slate-800">
-
-    <!-- Card Wrapper -->
-    <div class="bg-white w-full max-w-md rounded-3xl shadow-xl overflow-hidden border border-slate-200 relative">
-        
-        <!-- Header Bar -->
-        <div class="bg-slate-50/80 backdrop-blur px-5 py-3 flex items-center justify-between border-b border-slate-100">
-            <div class="flex items-center space-x-2 bg-emerald-50 border border-emerald-200 rounded-full px-3 py-1">
-                <i class="fa-solid fa-shield-halved text-emerald-600 text-xs"></i>
-                <span class="text-xs text-emerald-800 font-semibold tracking-wide uppercase">Secure Gateway</span>
-            </div>
-            <button onclick="window.location.reload()" title="Refresh" class="text-slate-400 hover:text-slate-600 transition-colors p-1">
-                <i class="fa-solid fa-rotate-right text-sm"></i>
-            </button>
-        </div>
-
-        <!-- Banner Header -->
-        <div class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-center py-5 shadow-inner">
-            <h1 class="text-xl font-bold tracking-wide">Payment Gateway</h1>
-            <p class="text-xs text-blue-100 mt-0.5 opacity-90">Instant & Safe Processing</p>
-        </div>
-
-        <div class="p-6 space-y-6">
-            
-            <!-- Timer Card -->
-            <div class="flex justify-between items-center bg-amber-50/60 border border-amber-200/60 rounded-2xl px-4 py-3">
-                <div class="flex items-center space-x-2">
-                    <i class="fa-regular fa-clock text-amber-600 text-sm animate-pulse"></i>
-                    <span class="text-slate-700 font-medium text-xs sm:text-sm">Order will be close in:</span>
-                </div>
-                <span id="timer" class="bg-white text-amber-700 font-extrabold px-3 py-1 rounded-xl text-sm shadow-sm border border-amber-100">04:46</span>
-            </div>
-
-            <!-- Customer Details Summary -->
-            <div class="bg-slate-50/70 rounded-2xl p-4 border border-slate-200/80 space-y-2.5">
-                <div class="flex justify-between items-center text-sm">
-                    <span class="text-slate-500 font-medium">Customer Name</span>
-                    <span class="text-slate-800 font-bold bg-white px-2.5 py-0.5 rounded-lg border border-slate-200 text-xs sm:text-sm">customar01</span>
-                </div>
-                <div class="flex justify-between items-center text-sm border-t border-slate-200/60 pt-2.5">
-                    <span class="text-slate-500 font-medium">Loan Name</span>
-                    <span class="text-slate-800 font-bold">Repay</span>
-                </div>
-            </div>
-
-            <!-- Amount Display -->
-            <div class="bg-gradient-to-r from-slate-900 to-slate-800 text-white p-4 rounded-2xl flex justify-between items-center shadow-md">
-                <span class="text-slate-300 text-sm font-medium">Total Payable Amount</span>
-                <span class="text-2xl font-black text-emerald-400">₹ 5,500</span>
-            </div>
-
-            <!-- VPA / UPI ID Input & Copy -->
-            <div class="space-y-1.5">
-                <label class="text-slate-600 text-xs font-bold uppercase tracking-wider block">Payable UPI ID</label>
-                <div class="flex space-x-2">
-                    <div class="relative w-full">
-                        <input type="text" id="vpa-id" readonly value="7085540846@nyes" 
-                               class="bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold text-slate-800 w-full focus:outline-none focus:ring-2 focus:ring-blue-500/20 select-all">
-                    </div>
-                    <button onclick="copyVPA()" class="bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold px-5 py-3 rounded-xl text-sm transition-all shadow-md shadow-blue-500/20 btn-pulse flex items-center space-x-1 whitespace-nowrap">
-                        <i class="fa-regular fa-copy text-xs"></i>
-                        <span>Copy</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Quick App Chooser (Direct Mobile App Launch with Amount) -->
-            <div class="space-y-2">
-                <span class="text-slate-600 text-xs font-bold uppercase tracking-wider block">Pay with any UPI App</span>
-                <div class="grid grid-cols-2 gap-3">
-                    <a href="upi://pay?pa=7085540846%40nyes&pn=Repay&am=5500&cu=INR" 
-                       class="border border-slate-200 hover:border-sky-400 rounded-2xl p-3 flex items-center justify-center h-14 bg-white hover:bg-sky-50/30 transition-all shadow-sm group">
-                        <span class="text-sky-600 font-extrabold text-base group-hover:scale-105 transition-transform">pay<span class="text-cyan-500">tm</span></span>
-                    </a>
-                    <a href="upi://pay?pa=7085540846%40nyes&pn=Repay&am=5500&cu=INR" 
-                       class="border border-slate-200 hover:border-indigo-400 rounded-2xl p-3 flex items-center justify-center h-14 bg-white hover:bg-indigo-50/30 transition-all shadow-sm group">
-                        <span class="text-indigo-700 font-extrabold text-base group-hover:scale-105 transition-transform">Phone<span class="text-purple-600">Pe</span></span>
-                    </a>
-                    <a href="upi://pay?pa=7085540846%40nyes&pn=Repay&am=5500&cu=INR" 
-                       class="border border-slate-200 hover:border-slate-400 rounded-2xl p-3 flex items-center justify-center h-14 bg-white hover:bg-slate-50 transition-all shadow-sm group">
-                        <span class="text-slate-700 font-bold text-base group-hover:scale-105 transition-transform"><span class="text-blue-500">G</span> Pay</span>
-                    </a>
-                    <a href="upi://pay?pa=7085540846%40nyes&pn=Repay&am=5500&cu=INR" 
-                       class="border border-slate-200 hover:border-emerald-400 rounded-2xl p-3 flex items-center justify-center h-14 bg-white hover:bg-emerald-50/30 transition-all shadow-sm group">
-                        <span class="text-emerald-600 font-black italic tracking-wider text-base group-hover:scale-105 transition-transform">OTHER UPI</span>
-                    </a>
-                </div>
-            </div>
-
-            <!-- UTR Input Section -->
-            <div class="space-y-2 pt-2 border-t border-slate-100">
-                <label for="utr-input" class="text-slate-700 font-bold text-xs flex items-center space-x-1.5">
-                    <i class="fa-solid fa-file-invoice text-blue-600"></i>
-                    <span>Fill UTR / Reference Number after payment</span>
-                </label>
-                <input type="text" id="utr-input" placeholder="e.g. 3241XXXXXX12" 
-                       class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 transition-all">
-                <p id="utr-error" class="text-rose-500 text-xs hidden">Please enter a valid UTR number before submitting.</p>
-            </div>
-
-            <!-- Submit Button -->
-            <button id="submitBtn" onclick="submitUTR()" class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl text-base transition-all shadow-lg shadow-blue-600/25 flex items-center justify-center space-x-2">
-                <span>Submit Payment UTR</span>
-                <i class="fa-solid fa-arrow-right text-xs"></i>
-            </button>
-
-        </div>
+<body>
+<main class="wrap">
+  <div class="top"><span class="tag">● UPI PAYMENT DETAILS</span></div>
+  <header class="banner"><h1>Payment Details</h1><p>Pay using your preferred UPI app</p></header>
+  <section class="content">
+    <div class="notice"><strong>Important:</strong> This is an independent UPI payment information page, not a bank, lender, or official payment gateway. Before paying, verify the recipient name and amount shown inside your UPI app.</div>
+    <div class="details">
+      <div class="line"><span class="label">Customer Name</span><span class="value">Gourav</span></div>
+      <div class="line"><span class="label">Payment Reference</span><span class="value">Repay</span></div>
     </div>
-
-    <!-- Modal Dialog -->
-    <div id="customModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50">
-        <div class="bg-white w-full max-w-sm rounded-3xl p-6 flex flex-col items-center text-center shadow-2xl transition-all">
-            <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center shadow-inner mb-4">
-                <i class="fa-solid fa-check text-2xl"></i>
-            </div>
-            <h3 class="text-slate-900 font-bold text-xl mb-2">Payment Successful</h3>
-            <p class="text-slate-500 text-sm font-medium leading-relaxed mb-6">Payment successful. Thank you!</p>
-            <button onclick="closeModal()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm transition-colors">
-                OK
-            </button>
-        </div>
-    </div>
-
-    <!-- Toast Notification -->
-    <div id="copyToast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900/90 backdrop-blur text-white px-5 py-2.5 rounded-full text-xs font-semibold shadow-xl transition-all duration-300 opacity-0 pointer-events-none z-50 flex items-center space-x-2">
-        <i class="fa-solid fa-circle-check text-emerald-400"></i>
-        <span>UPI ID copied to clipboard!</span>
-    </div>
-
-    <script>
-        function copyVPA() {
-            const vpaInput = document.getElementById('vpa-id');
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(vpaInput.value)
-                    .then(showToast)
-                    .catch(() => fallbackCopy(vpaInput));
-            } else {
-                fallbackCopy(vpaInput);
-            }
-        }
-
-        function fallbackCopy(input) {
-            input.select();
-            input.setSelectionRange(0, 99999);
-            try {
-                document.execCommand('copy');
-                showToast();
-            } catch (err) {
-                console.error('Copy Failed: ', err);
-            }
-        }
-
-        function showToast() {
-            const toast = document.getElementById('copyToast');
-            toast.classList.remove('opacity-0', 'pointer-events-none');
-            toast.classList.add('opacity-100');
-
-            setTimeout(() => {
-                toast.classList.remove('opacity-100');
-                toast.classList.add('opacity-0', 'pointer-events-none');
-            }, 2500);
-        }
-
-        function submitUTR() {
-            const utrInput = document.getElementById('utr-input');
-            const utrError = document.getElementById('utr-error');
-            const btn = document.getElementById('submitBtn');
-            
-            if (!utrInput.value.trim()) {
-                utrError.classList.remove('hidden');
-                utrInput.classList.add('border-rose-500');
-                return;
-            }
-
-            utrError.classList.add('hidden');
-            utrInput.classList.remove('border-rose-500');
-
-            btn.disabled = true;
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-sm"></i> <span>Processing...</span>`;
-            btn.classList.add('opacity-80', 'cursor-not-allowed');
-
-            setTimeout(() => {
-                const modal = document.getElementById('customModal');
-                modal.classList.remove('hidden');
-
-                btn.innerHTML = `<i class="fa-solid fa-check"></i> <span>Submitted</span>`;
-                btn.classList.remove('bg-blue-600', 'hover:bg-blue-700', 'shadow-blue-600/25', 'opacity-80');
-                btn.classList.add('bg-emerald-600');
-            }, 1500);
-        }
-
-        function closeModal() {
-            document.getElementById('customModal').classList.add('hidden');
-        }
-
-        let time = 286; 
-        const timerElement = document.getElementById('timer');
-        
-        const countdown = setInterval(() => {
-            if (time <= 0) {
-                clearInterval(countdown);
-                timerElement.textContent = "00:00";
-                timerElement.classList.add('text-rose-600');
-                return;
-            }
-            time--;
-            let minutes = Math.floor(time / 60);
-            let seconds = time % 60;
-            timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-        }, 1000);
-    </script>
+    <div class="amount"><span>Amount to Pay</span><strong>₹ 5,500</strong></div>
+    <section>
+      <p class="section-title">UPI ID</p>
+      <div class="upi-row"><div class="upi" id="upi">shastrishridebashish-6@okicici</div><button type="button" id="copy">Copy</button></div>
+      <p class="hint">Check that the UPI ID and recipient name are correct in your payment app before confirming.</p>
+    </section>
+    <section>
+      <p class="section-title">Open a UPI App</p>
+      <div class="apps">
+        <a class="app" id="paytm" href="#">paytm</a>
+        <a class="app" id="phonepe" href="#">PhonePe</a>
+        <a class="app" id="gpay" href="#">G Pay</a>
+        <a class="app" id="other" href="#">OTHER UPI</a>
+      </div>
+    </section>
+    <hr>
+    <section>
+      <p class="section-title">After Payment</p>
+      <p class="hint">Keep the UPI transaction reference / UTR from your payment app. Share it only with the verified recipient through their official contact channel. This page does not collect or verify UTRs.</p>
+    </section>
+  </section>
+  <div class="footer">No payment status is confirmed by this page. A payment is complete only when it appears as successful in your UPI app and is independently confirmed by the recipient.</div>
+</main>
+<div id="toast" role="status">UPI ID copied</div>
+<script>
+const upiId = "shastrishridebashish-6@okicici";
+const amount = "5500";
+const upiLink = `upi://pay?pa=${encodeURIComponent(upiId)}&am=${amount}&cu=INR`;
+["paytm","phonepe","gpay","other"].forEach(id => document.getElementById(id).href = upiLink);
+document.getElementById("copy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(upiId);
+  } catch (e) {
+    const el = document.createElement("textarea");
+    el.value = upiId; document.body.appendChild(el); el.select();
+    document.execCommand("copy"); el.remove();
+  }
+  const toast = document.getElementById("toast");
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 1800);
+});
+</script>
 </body>
 </html>
